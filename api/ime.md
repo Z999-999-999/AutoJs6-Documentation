@@ -1,89 +1,256 @@
-# 内置双模式输入法（ime）
+# 双模式输入法（ime）
 
-AutoJs6 内置一个双模式输入法，解决 HID 点击输入框时系统键盘弹窗
-遮挡画面、中文输入只能靠剪贴板的问题。
-
-## 两种模式
+默认内置、无需勾选（本体和打包 APK 都有，打包应用输入法名随项目名）。
+解决 HID 点击输入框时系统键盘弹窗遮挡、中文只能靠剪贴板的问题。
 
 | 模式 | 行为 |
 |---|---|
-| 正常模式 | 简单拼音键盘：拼音串输入 + 候选字/词选择，英文/数字/符号页，删除/空格/回车。平时打字用。 |
-| 脚本模式 | 点任何输入框都不弹键盘、不遮挡画面；脚本通过 `ime` 接口直接输入。脚本停止/异常自动恢复正常模式。 |
+| 正常模式 | 简单拼音键盘：全拼+候选、英文/数字/符号页、剪贴板面板（历史/置顶各 50 条）、⌄ 收起按钮 |
+| 脚本模式 | 点输入框不弹键盘，脚本 `ime.inputText` 直输；脚本结束自动恢复正常模式并收起键盘 |
 
-正常模式定位是「能简单打字」：全拼输入、候选按词频排序、支持
-拼音前缀补全（如 `niha` 出「你好」）、空格选首选。不做云输入、
-学习、模糊音、双拼等复杂功能；需要强输入法时仍可切回系统输入法。
-候选栏右侧有「剪贴板」面板入口和「⌄」收起按钮：输入完点 ⌄
-折叠隐藏键盘（未上屏的拼音串按原样上屏），再点输入框自动重新
-弹出。
+首次设置（只需一次）：抽屉「输入法」→ 开启 AutoJs6 输入法 → 设为默认。
+安卓不允许 App 自动切换默认输入法，必须手动设一次并一直用它；
+`ime.isDefaultIme()` 可启动前检查。
 
-## 首次设置（只需一次）
+## 快速开始（完整可运行）
 
-1. 打开抽屉「输入法」（打包 APK 在设置页「输入法」）。
-2. 点「① 去系统设置开启输入法」，开启 AutoJs6 输入法。
-3. 点「② 选择默认输入法」，选 AutoJs6 输入法。
+```javascript
+// 输入法示例：脚本模式不弹键盘，直接输入中文并发送
+// 打包时不需要勾选：输入法默认内置（本体和打包 APK 都有）
+// 前置条件（只需一次）：抽屉「输入法」里按引导开启 AutoJs6 输入法
+// 并设为默认输入法。之后跑脚本不用再切输入法，脚本结束自动恢复
+// 正常模式（简单拼音键盘），不会忘记切回来。
+//
+// 典型场景：HID 点击评论输入框（脚本模式下不弹键盘遮挡画面）
+//   -> ime.inputText("哈哈哈") -> ime.pressEnter() 发送
 
-之后跑脚本不用再去系统设置切换：脚本自己切脚本模式，结束自动
-恢复，也不会忘记切回来。抽屉开关可手动切脚本模式，副标题显示
-当前状态（未开启 / 未设为默认 / 正常模式 / 脚本模式）。
+function main() {
+    if (!ime.isDefaultIme()) {
+        log("AutoJs6 输入法还不是默认输入法，请先在抽屉「输入法」里开启并设为默认");
+        return;
+    }
 
-## 脚本 API
+    // 开启脚本模式：之后点任何输入框都不弹键盘
+    if (!ime.setScriptMode(true)) {
+        log("开启脚本模式失败: " + ime.getErrorMsg());
+        return;
+    }
+    log("脚本模式: " + ime.isScriptMode());
 
-全部方法返回 `boolean`（`getErrorMsg()` 返回 `string | null`），
-失败原因用 `ime.getErrorMsg()` 查询。完整规范见
-[SCRIPT-API-SPEC.md](ocrYoloHidApi) §5。
+    try {
+        // TODO: 在这里用 HID / 无障碍点击目标输入框，例如：
+        // hidEvent.init();
+        // hidEvent.clickPoint(540, 2200);
+        // sleep(800);
+        toast("请在 5 秒内点击目标输入框");
+        sleep(5000);
 
-| 方法 | 参数 | 说明 |
-|---|---|---|
-| `ime.setScriptMode(enabled)` | `enabled: boolean` | `true` 脚本模式（不弹键盘），`false` 正常模式；脚本停止/异常自动恢复。注意：未设为默认输入法时也返回 `true`（只置标志），先查 `isDefaultIme()` |
-| `ime.isScriptMode()` | 无 | 当前是否脚本模式 |
-| `ime.isDefaultIme()` | 无 | AutoJs6 输入法是否为系统默认输入法 |
-| `ime.inputText(text)` | `text: string` | 直接输入到焦点输入框（commitText，不走剪贴板） |
-| `ime.pressEnter()` | 无 | 发送：优先编辑器动作（发送/搜索/完成），回退回车键 |
-| `ime.pressDelete()` | 无 | 删除一字（别名 `pressBackspace()`） |
-| `ime.pressBackspace()` | 无 | `pressDelete()` 别名 |
-| `ime.pressKey(keyCode)` | `keyCode: number` | 通用按键（Android KeyEvent keyCode，如 66 回车、67 删除；不是 HID usage id） |
-| `ime.clearText()` | 无 | 清空焦点输入框（前后双向删除） |
-| `ime.getErrorMsg()` | 无 | 最近一次失败原因，无错误为 `null` |
+        // 直接输入中文（不走剪贴板、不弹键盘）
+        if (!ime.inputText("哈哈哈")) {
+            log("输入失败: " + ime.getErrorMsg());
+            return;
+        }
+        sleep(500);
 
-```js
-if (!ime.isDefaultIme()) { /* 先按上文首次设置 */ }
-ime.setScriptMode(true);        // 开启脚本模式（不弹键盘）
-// ... 用 HID / 无障碍点击目标输入框 ...
-ime.inputText("哈哈哈");         // 直接输入（commitText，不走剪贴板）
-ime.pressEnter();               // 发送
-ime.setScriptMode(false);       // 恢复正常模式（脚本停止也会自动恢复）
+        // 发送：优先输入框的编辑器动作（发送/搜索/完成），
+        // 没有编辑器动作时回退为回车键
+        if (!ime.pressEnter()) {
+            log("发送失败: " + ime.getErrorMsg());
+            return;
+        }
+        log("已输入并发送");
+
+        // 其他接口：
+        // ime.pressDelete();      // 删除一个字（别名 pressBackspace）
+        // ime.pressKey(66);       // 通用按键，66 = 回车，67 = 删除
+        // ime.clearText();        // 清空输入框
+    } finally {
+        // 恢复正常模式（脚本停止/异常时运行时也会自动恢复，
+        // 这里显式恢复只是更早把键盘还给用户）
+        ime.setScriptMode(false);
+    }
+}
+
+main();
 ```
 
-失败返回 `false`，`getErrorMsg()` 给可读原因（稳定前缀）：
+## 函数列表
 
-- `IME_NOT_DEFAULT`：还没开启/设为默认，按上文首次设置做一次。
-- `IME_NO_INPUT_FOCUS`：没有焦点输入框，先点击目标输入框。
-- `IME_INPUT_FAILED`：输入连接拒绝（输入框可能已失焦）。
-- `IME_PROVIDER_MISSING`：构建接线错误（正常包不会出现）。
+| 函数 | 说明 |
+|---|---|
+| `ime.isDefaultIme()` | 是否默认输入法 |
+| `ime.setScriptMode(enabled)` | 开/关脚本模式 |
+| `ime.isScriptMode()` | 当前是否脚本模式 |
+| `ime.inputText(text)` | 直接输入文字 |
+| `ime.pressEnter()` | 发送/回车 |
+| `ime.pressDelete()` / `ime.pressBackspace()` | 删除一字 |
+| `ime.pressKey(keyCode)` | 通用按键 |
+| `ime.clearText()` | 清空输入框 |
+| `ime.getErrorMsg()` | 最近一次错误 |
 
-完整示例见 `examples/ocr-yolo-hid/ime.js`（输入 + 回车发送）。
+### ime.isDefaultIme()
 
-## 打包关系
+```javascript
+let ok = ime.isDefaultIme();
+```
 
-输入法**默认内置、不做勾选**：本体和打包独立 APK 都带
-（`modules/feature-ime` 常驻依赖），脚本 `ime` 全局永远存在。
-包体增量约 0.2 MiB（主要是拼音词表 asset，压缩后约 208 KiB）。
+无参数。
 
-输入法名称随应用名：本体在系统输入法列表里叫「AutoJs6 输入法」，
-打包独立 APK 叫「<项目名> 输入法」（project.json 的 `name`，打包时
-改写 manifest 里 IME 服务的 label；错误提示与设置页文案同样随
-应用名）。
+**返回值**：`boolean` AutoJs6 输入法是否为系统默认
 
-## 拼音词表来源
+**示例**：
 
-自研轻量实现，未引入 Trime/Fcitx5 等重型引擎（集成复杂度与包体
-不划算，简单打字够用）。词表 asset
-`modules/feature-ime/src/main/assets/pinyin_dict.txt` 由开源数据生成：
+```javascript
+if (!ime.isDefaultIme()) { log("请先开启并设为默认输入法"); exit(); }
+```
 
-- 词频：jieba 词典（MIT，github.com/fxsjy/jieba），取词频最高的
-  约 2.6 万个 2–4 字词；
-- 汉字读音：pinyin-data（MIT，github.com/mozillazg/pinyin-data），
-  单字按全部读音索引，词按首读音拼接全拼索引。
+**注意事项**：脚本开头先查，未设默认输入类方法报 `IME_NOT_DEFAULT`。
 
-候选按词频排序，查询为精确全拼优先 + 前缀补全，无分词引擎。
+### ime.setScriptMode(enabled)
+
+```javascript
+let ok = ime.setScriptMode(enabled);
+```
+
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| enabled | boolean | 是 | - | `true` 脚本模式不弹键盘，`false` 正常模式 |
+
+**返回值**：`boolean`；未设默认时开启返回 `false`+`IME_NOT_DEFAULT`，关闭始终成功
+
+**示例**：
+
+```javascript
+ime.setScriptMode(true);
+// ... 点击输入框、输入 ...
+ime.setScriptMode(false);
+```
+
+**注意事项**：脚本停止/异常自动恢复正常模式。
+
+### ime.isScriptMode()
+
+```javascript
+let ok = ime.isScriptMode();
+```
+
+无参数。
+
+**返回值**：`boolean` 当前是否脚本模式
+
+**示例**：
+
+```javascript
+log(ime.isScriptMode());
+```
+
+### ime.inputText(text)
+
+```javascript
+let ok = ime.inputText(text);
+```
+
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| text | string | 是 | - | 要输入的文字，支持中文 |
+
+**返回值**：`boolean` 直接 commitText 到焦点输入框，不走剪贴板不弹键盘
+
+**示例**：
+
+```javascript
+hidEvent.clickPoint(540, 2200); sleep(800);
+ime.inputText("哈哈哈");
+```
+
+**注意事项**：无焦点输入框返回 `false`+`IME_NO_INPUT_FOCUS`，先点击目标输入框。
+
+### ime.pressEnter()
+
+```javascript
+let ok = ime.pressEnter();
+```
+
+无参数。
+
+**返回值**：`boolean` 优先编辑器动作（发送/搜索/完成），回退回车键
+
+**示例**：
+
+```javascript
+ime.pressEnter(); // 发送评论
+```
+
+### ime.pressDelete() / ime.pressBackspace()
+
+```javascript
+let ok = ime.pressDelete();
+```
+
+无参数。
+
+**返回值**：`boolean` 删除一字（KEYCODE_DEL），两者别名
+
+**示例**：
+
+```javascript
+ime.pressDelete();
+```
+
+### ime.pressKey(keyCode)
+
+```javascript
+let ok = ime.pressKey(keyCode);
+```
+
+| 参数 | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| keyCode | number | 是 | - | Android KeyEvent 码，如 66 回车、67 删除 |
+
+**返回值**：`boolean` 发送按下+抬起一对事件
+
+**示例**：
+
+```javascript
+ime.pressKey(66);
+```
+
+**注意事项**：与 HID `keyPress` 的 usage id 不同，不要混用。
+
+### ime.clearText()
+
+```javascript
+let ok = ime.clearText();
+```
+
+无参数。
+
+**返回值**：`boolean` 清空焦点输入框（前后双向删除）
+
+**示例**：
+
+```javascript
+ime.clearText();
+```
+
+### ime.getErrorMsg()
+
+```javascript
+let msg = ime.getErrorMsg();
+```
+
+无参数。
+
+**返回值**：`string | null` 最近一次失败原因
+
+**示例**：
+
+```javascript
+if (!ok) log(ime.getErrorMsg());
+```
+
+## 错误码
+
+`IME_NOT_DEFAULT`（未开启/未设为默认）、`IME_NO_INPUT_FOCUS`
+（无焦点输入框）、`IME_INPUT_FAILED`（输入连接拒绝，可能已失焦）、
+`IME_PROVIDER_MISSING`（构建接线错误）。
