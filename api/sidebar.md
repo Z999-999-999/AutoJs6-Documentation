@@ -1,15 +1,21 @@
 * [End of Maintenance - 已停止维护](https://github.com/SuperMonster003/AutoJs6/issues/603)
 * [Overview - 综述](overview)
-* [OCR / YOLO / HID / IME - 新增功能](ocrYoloHid)
-* [功能预检 features](features)
-* [OCR 文字识别](ocrNcnn)
-* [YOLO 目标检测](yoloNcnn)
-* [HID 外设控制 hidEvent](hidEvent)
-* [双模式输入法 IME](ime)
-* [云控任务脚本 cloud](cloudScript)
-* [OCR/YOLO/HID 脚本 API 规范](ocrYoloHidApi)
-* [功能勾选与单 APK 打包](packagingFeatures)
-* [云控模式](cloudControl)
+* 新增功能（OCR / YOLO / HID / 云控）
+  * [总览](ocrYoloHid)
+  * **识别类**
+    * [OCR 文字识别](ocrNcnn)
+    * [YOLO 目标检测](yoloNcnn)
+  * **控制类**
+    * [HID 外设控制 hidEvent](hidEvent)
+    * [双模式输入法 IME](ime)
+  * **云控类**
+    * [云控任务脚本 cloud](cloudScript)
+    * [云控模式](cloudControl)
+  * **打包类**
+    * [功能预检 features](features)
+    * [功能勾选与单 APK 打包](packagingFeatures)
+  * **规范汇总**
+    * [OCR/YOLO/HID 脚本 API 规范](ocrYoloHidApi)
 
 * [About - 关于文档](documentation)
 * [Progress - 文档部署进度](progress)
