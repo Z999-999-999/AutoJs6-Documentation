@@ -12,6 +12,8 @@
 
 ---
 
+> 二开 fork 新增功能: [OCR / YOLO / HID / IME 内置功能](ocrYoloHid) · [脚本 API 规范](ocrYoloHidApi) · [云控模式](cloudControl). 本文档为 Z999-999-999 fork 在线版, 与上游 6.8.1 文档同步并新增上述页面.
+
 扩展阅读:
 
 - 了解 JavaScript
