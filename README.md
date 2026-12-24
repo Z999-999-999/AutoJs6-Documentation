@@ -47,7 +47,7 @@
 
 ## 阅读
 
-[在线阅读 AutoJs6 文档](https://supermonster003.github.io/AutoJs6-Documentation)
+[在线阅读 AutoJs6 文档 (本 fork, 全部功能按类型二级目录)](https://z999-999-999.github.io/AutoJs6-Documentation/)
 
 ## 开发与发布
 
@@ -309,3 +309,7 @@ python .python/generate_markdown.py
 python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
+
+## 二级目录分类
+
+全部 215 页文档按类型分二级目录: 入门与文档 / 新增功能 (OCR/YOLO/HID/云控) / 脚本基础 / 自动化控制 / UI 界面 / 图像与识别 / 文件与存储 / 网络与通信 / 设备与系统 / 应用与通知 / 多媒体 / 文本与语言 / 插件与运行时。侧边栏见 [api/sidebar.md](api/sidebar.md), 总目录见 [api/toc.md](api/toc.md)。
