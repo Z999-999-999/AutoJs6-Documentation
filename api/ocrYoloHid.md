@@ -4,14 +4,30 @@ AutoJs6 二开项目：单机版安卓自动化，OCR、YOLO、HID 可勾选内�
 打包为单个 APK；双模式输入法（IME）默认内置。脚本 API 参考 EasyClick
 写法，脚本端传参。
 
-## 新增功能 API（EC 式写法：签名/参数表/返回值/示例/注意事项）
+## 新增功能 API（按类型二级目录，EC 式写法：签名/参数表/返回值/示例/注意事项）
 
-- [功能预检 features](features)：`features.isAvailable` / `hidTransports`
+### 识别类
+
 - [OCR 文字识别](ocrNcnn)：`ocr.newOcr()` 初始化/识别/区域/错误码
 - [YOLO 目标检测](yoloNcnn)：`yolov8Api` 配置/加载权重/检测/诊断
+
+### 控制类
+
 - [HID 外设控制](hidEvent)：`hidEvent` 三通道/触摸/键盘，`bleEvent` 蓝牙
 - [双模式输入法 ime](ime)：脚本模式直输中文
+
+### 云控类
+
 - [云控任务脚本 cloud](cloudScript)：`cloud.getTaskInfo`/`@params` 参数模板/词库
+- [云控模式](cloudControl)：配对码/脚本库/任务下发
+
+### 打包类
+
+- [功能预检 features](features)：`features.isAvailable` / `hidTransports`
+- [功能勾选与单 APK 打包](packagingFeatures)：勾选裁剪/模板/包体
+
+### 规范汇总
+
 - [脚本 API 规范（汇总版）](ocrYoloHidApi)：全部方法参数/默认值/错误码汇总核对版
 
 ## 文档（现行口径）
