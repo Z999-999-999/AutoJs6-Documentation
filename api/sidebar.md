@@ -1,5 +1,11 @@
 * [End of Maintenance - 已停止维护](https://github.com/SuperMonster003/AutoJs6/issues/603)
 * [Overview - 综述](overview)
+* [OCR / YOLO / HID / IME - 新增功能](ocrYoloHid)
+* [OCR/YOLO/HID 脚本 API 规范](ocrYoloHidApi)
+* [双模式输入法 IME](ime)
+* [功能勾选与单 APK 打包](packagingFeatures)
+* [云控模式](cloudControl)
+
 * [About - 关于文档](documentation)
 * [Progress - 文档部署进度](progress)
 * [Changelog - 文档更新日志](changelog)
